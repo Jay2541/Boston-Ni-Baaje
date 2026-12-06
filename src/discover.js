@@ -194,7 +194,7 @@ document.getElementById('discover-legend').addEventListener('click', (e) => {
   if (chip) setFilter(chip.dataset.group);
 });
 
-/* ---------- Interactive map (Leaflet + CARTO light tiles) ---------- */
+/* ---------- Interactive map (Leaflet + OpenStreetMap tiles, muted in CSS) ---------- */
 const reduce = prefersReducedMotion();
 
 /* An SVG baseball, ringed in the category color, with two red seams. */
@@ -230,11 +230,10 @@ function initMap() {
   const L = window.L;
 
   const map = L.map(el, { scrollWheelZoom: false, zoomControl: true }).setView(venues[0].coords, 15);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    maxZoom: 20,
-    subdomains: 'abcd',
+  // CARTO's free tiles now require an API key; OSM's don't.
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 19,
   }).addTo(map);
 
   const ballIcon = (color) =>
