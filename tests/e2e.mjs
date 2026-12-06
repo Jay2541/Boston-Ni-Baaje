@@ -193,6 +193,15 @@ export async function runE2E() {
     await waitText(dancer, '.chat-row-preview', 'ballroom');
     await shot(dancer, '07-dancer-chat-list');
   });
+  await step('long links wrap and stay on screen; links are tappable', async () => {
+    await openChat(dancer, 'team-uconn');
+    await send(dancer, 'https://docs.google.com/spreadsheets/d/1aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789/edit');
+    await waitText(dancer, '.bubble-row.mine', 'spreadsheets');
+    const width = await dancer.evaluate(() => document.documentElement.scrollWidth);
+    expect(width <= 390, `page is ${width}px wide on a 390px phone`);
+    const href = await dancer.$eval('.bubble-row.mine:last-of-type .bubble a', (a) => a.href);
+    expect(href.includes('docs.google.com'), `link href ${href}`);
+  });
 
   console.log('Announcements');
   await step('director posts an announcement', async () => {
@@ -216,7 +225,7 @@ export async function runE2E() {
   await step('worker pushed each message to the right topic', async () => {
     const sends = readFileSync(PUSH_LOG, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse).filter((l) => l.kind === 'send');
     const topics = sends.map((s) => s.topic);
-    expect(topics.filter((t) => t === 'chat-team-uconn').length === 2, `topics: ${topics}`);
+    expect(topics.filter((t) => t === 'chat-team-uconn').length === 3, `topics: ${topics}`);
     const ann = sends.find((s) => s.topic === 'all');
     expect(ann?.notification.title === 'Day 1', `topics: ${topics}`);
     const dm = sends.find((s) => s.topic === 'chat-team-uconn');
@@ -301,11 +310,20 @@ export async function runE2E() {
     await shot(p, '13-android-no-code');
     await p.browser().close();
   });
-  await step('Teams page links to the app instead of the old login', async () => {
+  await step('public website nav hides Schedule, Updates and Resources', async () => {
+    const page = await phone('visitor');
+    await go(page, `${SITE}/index.html`);
+    const nav = await texts(page, '.nav-link');
+    expect(nav.includes('Teams') && !nav.some((t) => ['Schedule', 'Updates', 'Resources'].includes(t)), `nav: ${nav}`);
+  });
+  await step('public pages have no app sign-up links (directors send join links)', async () => {
     const p = await phone('teams');
-    await go(p, `${SITE}/teams.html`);
+    for (const path of ['index.html', 'teams.html']) {
+      await go(p, `${SITE}/${path}`);
+      const appLinks = await p.$$eval('a', (as) => as.filter((a) => /app\.html|schedule\.html/.test(a.getAttribute('href') || '')).length);
+      expect(appLinks === 0, `${path} has ${appLinks} app/schedule links`);
+    }
     expect((await p.$$('.team-card')).length === 8, 'roster');
-    expect(!!(await p.$('a[href="/app.html"].btn')), 'Get the App button');
     expect(!(await p.$('#portal-login-form')), 'old login still present');
     await p.browser().close();
   });
