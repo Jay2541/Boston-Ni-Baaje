@@ -1110,6 +1110,8 @@ section > p a, .lead a { color: var(--gold); text-decoration: underline; }
   background: var(--cream-2);
   z-index: 0;
 }
+/* Soften the colorful OSM tiles into a light basemap that fits the site. */
+#discover-map .leaflet-tile { filter: grayscale(0.85) brightness(1.06) contrast(0.88) sepia(0.12); }
 .leaflet-container { font-family: var(--font-body); background: var(--cream-2); }
 
 .discover-legend {
