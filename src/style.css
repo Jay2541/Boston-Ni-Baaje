@@ -2190,15 +2190,6 @@ button.legend-chip[aria-pressed="false"] { opacity: 0.5; }
   font-weight: 600;
   white-space: nowrap;
 }
-.team-app-cta {
-  max-width: 640px;
-  margin: 0 auto;
-  text-align: center;
-  display: grid;
-  justify-items: center;
-  gap: 1rem;
-}
-.team-app-cta p { color: var(--text-dim); margin: 0; }
 
 /* ---------- The app (chat.html) ---------- */
 .app-body::after { display: none; }   /* no Fenway wash behind chats */
@@ -2207,6 +2198,8 @@ button.legend-chip[aria-pressed="false"] { opacity: 0.5; }
   flex-direction: column;
   height: 100vh;
   height: 100dvh;
+  width: 100%;
+  overflow: hidden;
   max-width: 720px;
   margin: 0 auto;
   background: var(--cream);
@@ -2238,8 +2231,10 @@ button.legend-chip[aria-pressed="false"] { opacity: 0.5; }
   color: var(--gold);
   text-decoration: none;
 }
-.app-main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 1rem; }
-.app-main.chat-log { padding: 1rem; }
+.app-main { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 1rem; }
+.app-main.chat-log { padding: 0.75rem 0.75rem 1rem; gap: 2px; }
+/* Rows keep their height when there are lots of messages. */
+.chat-log > * { flex-shrink: 0; }
 .app-tabs {
   display: flex;
   border-top: 1px solid var(--panel-border);
@@ -2316,15 +2311,6 @@ button.legend-chip[aria-pressed="false"] { opacity: 0.5; }
 .chat-row.unread .chat-row-preview { color: var(--ink); font-weight: 600; }
 .chat-row.unread .chat-row-top time { color: var(--gold); font-weight: 700; }
 
-.chat-day {
-  align-self: center;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--text-dim);
-  padding: 0.2rem 0.7rem;
-  border-radius: 999px;
-  background: rgba(28, 26, 23, 0.05);
-}
 .announce-card {
   padding: 0.9rem 1.1rem;
   border-radius: 14px;
@@ -2333,8 +2319,55 @@ button.legend-chip[aria-pressed="false"] { opacity: 0.5; }
   border-left: 3px solid var(--gold);
 }
 .announce-card h3 { margin: 0 0 0.25rem; font-size: 1.05rem; color: var(--ink); }
-.announce-card p { margin: 0; white-space: pre-wrap; word-wrap: break-word; }
-.app-main .bubble p { white-space: pre-wrap; }
+.announce-card p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.announce-card a,
+.app-main .bubble a { color: inherit; text-decoration: underline; }
+
+/* ---------- App messages (iMessage-style) ---------- */
+.chat-stamp {
+  align-self: center;
+  margin: 0.9rem 0 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+.chat-log > .chat-stamp:first-child { margin-top: 0.25rem; }
+.app-main .bubble-row { display: flex; flex-direction: column; min-width: 0; }
+.app-main .bubble-row.mine { align-items: flex-end; }
+.app-main .bubble-row.theirs { align-items: flex-start; }
+.app-main .bubble-row.first { margin-top: 0.5rem; }
+.app-main .chat-stamp + .bubble-row.first { margin-top: 0; }
+.app-main .bubble-who {
+  margin: 0 0 0.15rem 0.85rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-dim);
+}
+/* Long links/words wrap instead of widening the screen. */
+.app-main .bubble {
+  min-width: 0;
+  max-width: min(75%, 30rem);
+  padding: 0.45rem 0.8rem;
+  border: 0;
+  border-radius: 18px;
+  font-size: 1rem;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.app-main .bubble-row.theirs .bubble { background: #e6e1d6; color: var(--ink); }
+.app-main .bubble-row.mine .bubble { background: #2a5a8c; color: #fff; }
+/* Stacked messages: tighter corners on the sender's side, a tail on the last. */
+.app-main .bubble-row.mine:not(.first) .bubble { border-top-right-radius: 6px; }
+.app-main .bubble-row.mine:not(.last) .bubble { border-bottom-right-radius: 6px; }
+.app-main .bubble-row.theirs:not(.first) .bubble { border-top-left-radius: 6px; }
+.app-main .bubble-row.theirs:not(.last) .bubble { border-bottom-left-radius: 6px; }
+.app-main .bubble a,
+.announce-card a { color: inherit; text-decoration: underline; }
+.announce-from { display: block; margin-top: 0.4rem; font-size: 0.75rem; color: var(--text-dim); text-align: right; }
+.chat-log .announce-card + .announce-card { margin-top: 0.6rem; }
 
 .app-composer {
   display: grid;
