@@ -22,15 +22,17 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+// `appOnly` pages are for teams: shown in the installed app, hidden from the
+// public website's nav.
 const NAV_LINKS = [
   { href: 'index.html', label: 'Home' },
-  { href: 'schedule.html', label: 'Schedule' },
-  { href: 'updates.html', label: 'Updates' },
+  { href: 'schedule.html', label: 'Schedule', appOnly: true },
+  { href: 'updates.html', label: 'Updates', appOnly: true },
   { href: 'teams.html', label: 'Teams' },
   { href: 'discover.html', label: 'Discover' },
   { href: 'sponsors.html', label: 'Sponsors' },
   { href: 'board.html', label: 'Board' },
-  { href: 'resources.html', label: 'Resources' },
+  { href: 'resources.html', label: 'Resources', appOnly: true },
 ];
 
 const SOCIAL_ICONS = {
@@ -43,7 +45,7 @@ export function renderHeader(activePage) {
   const header = document.getElementById('site-header');
   if (!header) return;
 
-  const links = NAV_LINKS.map(
+  const links = NAV_LINKS.filter((link) => isStandalone || !link.appOnly).map(
     (link) => `
       <a href="${BASE}${link.href}" class="nav-link${link.href === activePage ? ' active' : ''}">
         ${link.label}
@@ -61,10 +63,7 @@ export function renderHeader(activePage) {
             <span class="login-pill-icon" aria-hidden="true">💬</span>
             <span class="login-pill-text">Chats</span>
           </a>`
-        : `<a href="${BASE}app.html" class="login-pill${activePage === 'app.html' ? ' active' : ''}">
-            <span class="login-pill-icon" aria-hidden="true">📱</span>
-            <span class="login-pill-text">Get the App</span>
-          </a>`}
+        : ''}
       <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
@@ -127,7 +126,6 @@ export function renderFooter() {
         </div>
       </div>
       <div class="footer-links">
-        <a href="${BASE}app.html">Get the App</a>
         <a href="${mapsUrl(EVENT.venue.mapsQuery)}" target="_blank" rel="noopener">${EVENT.venue.name}</a>
       </div>
     </div>

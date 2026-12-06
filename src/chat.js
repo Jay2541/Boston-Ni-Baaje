@@ -319,33 +319,59 @@ function renderChat(chat) {
   });
 }
 
+// Like iMessage: a centered time label after a quiet gap, and back-to-back
+// messages from one person stacked together with their name shown once.
+const GAP_MS = 15 * 60 * 1000;
+
 function renderMessages(msgs, isAnnounce) {
-  let lastDay = '';
-  return msgs.map((m) => {
-    const date = toDate(m.createdAt);
-    const day = date ? date.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) : '';
-    const sep = day && day !== lastDay ? `<div class="chat-day">${day}</div>` : '';
-    if (day) lastDay = day;
-    const time = date ? date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+  const now = new Date();
+  const stamp = (d) => {
+    const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const days = Math.round((startOfDay(now) - startOfDay(d)) / 864e5);
+    if (days === 0) return `Today ${time}`;
+    if (days === 1) return `Yesterday ${time}`;
+    if (days < 7) return `${d.toLocaleDateString([], { weekday: 'long' })} ${time}`;
+    return `${d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })} at ${time}`;
+  };
+
+  let lastShown = 0;
+  const labels = msgs.map((m) => {
+    const d = toDate(m.createdAt);
+    if (!d || d - lastShown < GAP_MS) return '';
+    lastShown = d;
+    return stamp(d);
+  });
+
+  return msgs.map((m, i) => {
+    const sep = labels[i] ? `<div class="chat-stamp">${labels[i]}</div>` : '';
 
     if (isAnnounce) {
       return `${sep}
         <article class="announce-card">
           ${m.title ? `<h3>${esc(m.title)}</h3>` : ''}
-          <p>${esc(m.text)}</p>
-          <span class="bubble-time">${esc(m.name || 'Directors')} · ${time}</span>
+          <p>${linkify(m.text)}</p>
+          <span class="announce-from">${esc(m.name || 'Directors')}</span>
         </article>`;
     }
     const mine = m.uid === member.uid;
+    const first = Boolean(sep) || msgs[i - 1]?.uid !== m.uid;
+    const last = Boolean(labels[i + 1]) || msgs[i + 1]?.uid !== m.uid;
     return `${sep}
-      <div class="bubble-row ${mine ? 'mine' : 'theirs'}">
-        <div class="bubble">
-          ${mine ? '' : `<span class="bubble-who">${esc(m.name || '')}</span>`}
-          <p>${esc(m.text)}</p>
-          <span class="bubble-time">${time}</span>
-        </div>
+      <div class="bubble-row ${mine ? 'mine' : 'theirs'}${first ? ' first' : ''}${last ? ' last' : ''}">
+        ${!mine && first ? `<span class="bubble-who">${esc(m.name || '')}</span>` : ''}
+        <div class="bubble">${linkify(m.text)}</div>
       </div>`;
   }).join('');
+}
+
+function startOfDay(d) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+/** Escape text and turn web addresses into tappable links. */
+function linkify(text) {
+  return esc(text).replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)'"&]/g, (url) =>
+    `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
 }
 
 /* ============================================================
