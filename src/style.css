@@ -167,6 +167,9 @@ h1, h2, h3, h4 {
   mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent);
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent);
 }
+/* Public site (no pill): keep the nav centered, balancing the logo on the left. */
+.nav-balance { flex-shrink: 0; width: 42px; }
+.header-inner:has(.nav-balance) .nav { margin-right: auto; }
 .nav.no-fade { mask-image: none; -webkit-mask-image: none; } /* removed when nothing overflows */
 .nav::-webkit-scrollbar { display: none; } /* Chrome/Safari: hide scrollbar */
 .nav-link {
@@ -2231,7 +2234,9 @@ button.legend-chip[aria-pressed="false"] { opacity: 0.5; }
   color: var(--gold);
   text-decoration: none;
 }
-.app-main { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 1rem; }
+/* margin/width undo the site-wide `main { margin: 0 auto }`, which in this
+   flex column shrinks the area to its content and centers it (Safari). */
+.app-main { flex: 1; width: 100%; max-width: none; margin: 0; min-width: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 1rem; }
 .app-main.chat-log { padding: 0.75rem 0.75rem 1rem; gap: 2px; }
 /* Rows keep their height when there are lots of messages. */
 .chat-log > * { flex-shrink: 0; }
@@ -2319,7 +2324,7 @@ button.legend-chip[aria-pressed="false"] { opacity: 0.5; }
   border-left: 3px solid var(--gold);
 }
 .announce-card h3 { margin: 0 0 0.25rem; font-size: 1.05rem; color: var(--ink); }
-.announce-card p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.announce-card p { margin: 0; white-space: pre-wrap; overflow-wrap: break-word; word-break: break-word; }
 .announce-card a,
 .app-main .bubble a { color: inherit; text-decoration: underline; }
 
@@ -2332,7 +2337,7 @@ button.legend-chip[aria-pressed="false"] { opacity: 0.5; }
   color: var(--text-dim);
 }
 .chat-log > .chat-stamp:first-child { margin-top: 0.25rem; }
-.app-main .bubble-row { display: flex; flex-direction: column; min-width: 0; }
+.app-main .bubble-row { display: flex; flex-direction: column; width: 100%; align-self: stretch; }
 .app-main .bubble-row.mine { align-items: flex-end; }
 .app-main .bubble-row.theirs { align-items: flex-start; }
 .app-main .bubble-row.first { margin-top: 0.5rem; }
@@ -2345,9 +2350,9 @@ button.legend-chip[aria-pressed="false"] { opacity: 0.5; }
   text-transform: none;
   color: var(--text-dim);
 }
-/* Long links/words wrap instead of widening the screen. */
+/* Long links/words wrap instead of widening the screen. (break-word, not
+   `anywhere`: Safari sizes `anywhere` bubbles too narrow and splits short words.) */
 .app-main .bubble {
-  min-width: 0;
   max-width: min(75%, 30rem);
   padding: 0.45rem 0.8rem;
   border: 0;
@@ -2355,7 +2360,8 @@ button.legend-chip[aria-pressed="false"] { opacity: 0.5; }
   font-size: 1rem;
   line-height: 1.35;
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 .app-main .bubble-row.theirs .bubble { background: #e6e1d6; color: var(--ink); }
 .app-main .bubble-row.mine .bubble { background: #2a5a8c; color: #fff; }
@@ -2590,6 +2596,7 @@ button.legend-chip[aria-pressed="false"] { opacity: 0.5; }
 /* ---------- Responsive ---------- */
 @media (max-width: 720px) {
   .nav-toggle { display: flex; }
+  .nav-balance { display: none; }
   .login-pill {
     margin-left: auto;          /* sit at the right, before the hamburger */
     margin-right: 0.6rem;

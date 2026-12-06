@@ -63,7 +63,7 @@ export function renderHeader(activePage) {
             <span class="login-pill-icon" aria-hidden="true">💬</span>
             <span class="login-pill-text">Chats</span>
           </a>`
-        : ''}
+        : '<span class="nav-balance" aria-hidden="true"></span>'}
       <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
