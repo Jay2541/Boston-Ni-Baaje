@@ -1589,8 +1589,8 @@ button.legend-chip[aria-pressed="false"] { opacity: 0.5; }
 .board-card {
   position: relative;
   flex: none;
-  width: 230px;
-  height: 300px;
+  width: 320px;
+  height: 320px;   /* square, to match the committee photos so nobody is cropped out */
   padding: 0;
   font: inherit;
   color: #fff;
@@ -1620,6 +1620,8 @@ button.legend-chip[aria-pressed="false"] { opacity: 0.5; }
   object-position: center 30%;
   pointer-events: none;
 }
+/* the full-board photo is portrait: favor the lower part so every face and row stays in the square */
+.board-card[data-index="0"] > img { object-position: center 70%; }
 /* brand-colored stand-in until a committee photo lands */
 .board-card-fill {
   position: absolute;
@@ -1832,7 +1834,7 @@ button.legend-chip[aria-pressed="false"] { opacity: 0.5; }
   .board-deck { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 600px) {
-  .board-card { width: 170px; height: 225px; }
+  .board-card { width: 260px; height: 260px; }
   .board-card-name { font-size: 1.5rem; }
   .board-strip { -webkit-mask-image: none; mask-image: none; }
 }
