@@ -80,7 +80,7 @@ export async function runE2E() {
 
   const director = await phone('director');
   const dancer = await phone('dancer');
-  let uconnCode = '';
+  let vcuCode = '';
 
   console.log('Join flow');
   await step('join page names the group from the link', async () => {
@@ -110,7 +110,7 @@ export async function runE2E() {
   });
   await step('bad join code shows a friendly error', async () => {
     const p = await phone('stranger');
-    await signUp(p, 'uconn-FAKE00', 'Nope', '6175550099', '1111');
+    await signUp(p, 'vcu-FAKE00', 'Nope', '6175550099', '1111');
     await waitText(p, '#join-error', 'invalid or expired');
     await p.browser().close();
   });
@@ -121,39 +121,39 @@ export async function runE2E() {
     await director.waitForSelector('.chat-row');
     const rows = await texts(director, '.chat-row strong');
     expect(rows.length === 10, `got ${rows.length}: ${rows.join(', ')}`);
-    expect(rows[0] === 'Announcements' && rows.includes('Board') && rows.includes('UConn ThundeRaas'), rows.join(', '));
+    expect(rows[0] === 'Announcements' && rows.includes('Board') && rows.includes('VCU Ricochet Raas'), rows.join(', '));
     const tabs = await texts(director, '.app-tab');
     expect(tabs.some((t) => t.includes('Manage')), 'Manage tab missing');
     await shot(director, '03-director-chats');
   });
-  await step('director creates the UConn join link in Manage', async () => {
+  await step('director creates the VCU join link in Manage', async () => {
     await go(director, `${SITE}/chat.html#manage`);
-    await director.waitForSelector('.join-link[data-target=uconn] [data-act=rotate]');
-    await (await director.$('.join-link[data-target=uconn] [data-act=rotate]')).click();
-    await waitText(director, '.join-link[data-target=uconn] .join-link-url', '#join=uconn-');
-    const url = await director.$eval('.join-link[data-target=uconn] .join-link-url', (e) => e.textContent);
-    expect(/#join=uconn-[A-Z2-9]{6}$/.test(url), url);
-    uconnCode = url.split('#join=')[1];
+    await director.waitForSelector('.join-link[data-target=vcu] [data-act=rotate]');
+    await (await director.$('.join-link[data-target=vcu] [data-act=rotate]')).click();
+    await waitText(director, '.join-link[data-target=vcu] .join-link-url', '#join=vcu-');
+    const url = await director.$eval('.join-link[data-target=vcu] .join-link-url', (e) => e.textContent);
+    expect(/#join=vcu-[A-Z2-9]{6}$/.test(url), url);
+    vcuCode = url.split('#join=')[1];
     const board = await director.$eval('.join-link[data-target=board] .join-link-url', (e) => e.textContent);
     expect(board.endsWith('#join=board-SECRET99'), board);
   });
   await step('QR code renders for a join link', async () => {
-    await (await director.$('.join-link[data-target=uconn] [data-act=qr]')).click();
-    await director.waitForSelector('.join-link[data-target=uconn] .join-link-qr:not([hidden]) svg');
+    await (await director.$('.join-link[data-target=vcu] [data-act=qr]')).click();
+    await director.waitForSelector('.join-link[data-target=vcu] .join-link-qr:not([hidden]) svg');
     await shot(director, '04-manage-links');
   });
 
   console.log('Dancer');
-  await step('dancer signs up from the UConn link', async () => {
-    await signUp(dancer, uconnCode, 'Dana Sir', '617-555-0003', '4321');
+  await step('dancer signs up from the VCU link', async () => {
+    await signUp(dancer, vcuCode, 'Dana Sir', '617-555-0003', '4321');
     const h = await dancer.$eval('#app-title', (e) => e.textContent);
-    expect(h.includes('UConn ThundeRaas'), h);
+    expect(h.includes('VCU Ricochet Raas'), h);
     expect(!(await dancer.$eval('#join-done', (e) => e.hidden)), 'not done');
     await shot(dancer, '05-dancer-join-done');
   });
   await step('same number cannot sign up twice', async () => {
     const p = await phone('dup');
-    await signUp(p, uconnCode, 'Imposter', '6175550003', '0000');
+    await signUp(p, vcuCode, 'Imposter', '6175550003', '0000');
     await waitText(p, '#join-done', 'already has an account');
     await p.browser().close();
   });
@@ -161,23 +161,23 @@ export async function runE2E() {
     await go(dancer, `${SITE}/chat.html`);
     await dancer.waitForSelector('.chat-row');
     const rows = await texts(dancer, '.chat-row strong');
-    expect(rows.join('|') === 'Announcements|UConn ThundeRaas', rows.join(', '));
+    expect(rows.join('|') === 'Announcements|VCU Ricochet Raas', rows.join(', '));
     const tabs = await texts(dancer, '.app-tab');
     expect(!tabs.some((t) => t.includes('Manage')), 'dancer should not see Manage');
   });
   await step('dancer cannot open a chat they are not in via URL', async () => {
-    await go(dancer, `${SITE}/chat.html#chat=team-gatech`);
+    await go(dancer, `${SITE}/chat.html#chat=team-tamu`);
     await dancer.waitForSelector('.chat-list');
   });
 
   console.log('Messaging');
   await step('dancer messages the team chat', async () => {
-    await openChat(dancer, 'team-uconn');
+    await openChat(dancer, 'team-vcu');
     await send(dancer, 'Hi! What time is tech rehearsal?');
     await waitText(dancer, '.bubble-row.mine', 'tech rehearsal');
   });
   await step('director sees it live and replies', async () => {
-    await openChat(director, 'team-uconn');
+    await openChat(director, 'team-vcu');
     await waitText(director, '.bubble-row.theirs', 'tech rehearsal');
     const who = await director.$eval('.bubble-row.theirs .bubble-who', (e) => e.textContent);
     expect(who === 'Dana Sir', `sender shown as "${who}"`);
@@ -194,7 +194,7 @@ export async function runE2E() {
     await shot(dancer, '07-dancer-chat-list');
   });
   await step('long links wrap and stay on screen; links are tappable', async () => {
-    await openChat(dancer, 'team-uconn');
+    await openChat(dancer, 'team-vcu');
     await send(dancer, 'https://docs.google.com/spreadsheets/d/1aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789/edit');
     await waitText(dancer, '.bubble-row.mine', 'spreadsheets');
     const width = await dancer.evaluate(() => document.documentElement.scrollWidth);
@@ -225,12 +225,12 @@ export async function runE2E() {
   await step('worker pushed each message to the right topic', async () => {
     const sends = readFileSync(PUSH_LOG, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse).filter((l) => l.kind === 'send');
     const topics = sends.map((s) => s.topic);
-    expect(topics.filter((t) => t === 'chat-team-uconn').length === 3, `topics: ${topics}`);
+    expect(topics.filter((t) => t === 'chat-team-vcu').length === 3, `topics: ${topics}`);
     const ann = sends.find((s) => s.topic === 'all');
     expect(ann?.notification.title === 'Day 1', `topics: ${topics}`);
-    const dm = sends.find((s) => s.topic === 'chat-team-uconn');
+    const dm = sends.find((s) => s.topic === 'chat-team-vcu');
     expect(dm.notification.title.startsWith('Dana Sir'), dm.notification.title);
-    expect(dm.data.link.endsWith('/chat.html#chat=team-uconn'), dm.data.link);
+    expect(dm.data.link.endsWith('/chat.html#chat=team-vcu'), dm.data.link);
   });
 
   console.log('Login (the home-screen app on iPhone)');
@@ -277,7 +277,7 @@ export async function runE2E() {
     await p.click('#login-form button');
     await waitText(p, '#login-error', 'join link');
     // Re-claim with their team link and a new PIN; role is kept.
-    await signUp(p, uconnCode, 'Dana Sir', '6175550003', '5555');
+    await signUp(p, vcuCode, 'Dana Sir', '6175550003', '5555');
     await waitText(p, '#join-done', 'You’re in');
     expect((await fsDoc('members/+16175550003')).fields.role.stringValue === 'liaison', 'role should be kept');
     await p.browser().close();

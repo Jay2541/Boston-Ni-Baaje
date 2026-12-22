@@ -13,6 +13,13 @@
       "coords": [42.3477, -71.0862],
       "desc": "The official event hotel, located in Back Bay. Just minutes away from Huntington Theatre.",
       "mapsQuery": "Hilton Boston Back Bay, 40 Dalton St, Boston, MA 02115"
+    },
+    {
+      "name": "Big Night Live",
+      "position": "Home Plate",
+      "coords": [42.3650, -71.0619],
+      "desc": "The official after party venue, next to TD Garden at North Station.",
+      "mapsQuery": "Big Night Live, 110 Causeway St, Boston, MA 02114"
     }
   ],
   "groups": [
